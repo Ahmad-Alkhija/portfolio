@@ -1,0 +1,304 @@
+@import "tailwindcss";
+
+/* ─── Custom Theme ─── */
+@theme {
+  --color-deep-navy: #0F172A;
+  --color-slate: #334155;
+  --color-teal: #14B8A6;
+  --color-electric-blue: #3B82F6;
+  --color-almost-black: #020617;
+  --color-light-gray: #CBD5E1;
+  --color-muted-gray: #64748B;
+
+  --color-fg: #F8FAFC;
+  --color-bg: #020617;
+  --color-overlay: #FFFFFF;
+  --color-border: #FFFFFF;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ─── Light Theme ─── */
+[data-theme="light"] {
+  --color-deep-navy: #F1F5F9;
+  --color-slate: #CBD5E1;
+  --color-almost-black: #F8FAFC;
+  --color-light-gray: #334155;
+  --color-muted-gray: #64748B;
+
+  --color-fg: #0F172A;
+  --color-bg: #F8FAFC;
+  --color-overlay: #0F172A;
+  --color-border: #0F172A;
+}
+
+[data-theme="light"] .noise-overlay {
+  opacity: 0.015;
+}
+
+[data-theme="light"] .glass {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+}
+
+[data-theme="light"] .glass-light {
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .liquid-glass {
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5);
+}
+
+[data-theme="light"] .liquid-glass::before {
+  background: linear-gradient(180deg,
+    rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.3) 20%,
+    rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%,
+    rgba(255,255,255,0.3) 80%, rgba(255,255,255,0.7) 100%);
+}
+
+[data-theme="light"] ::selection {
+  background-color: rgba(20, 184, 166, 0.25);
+  color: #0F172A;
+}
+
+[data-theme="light"] ::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+}
+
+[data-theme="light"] .scene-switcher button {
+  color: #64748B !important;
+}
+
+[data-theme="light"] .scene-switcher button.text-white {
+  color: #0F172A !important;
+}
+
+/* ─── Base Styles ─── */
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Smooth scrolling via Lenis */
+html.lenis {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* ─── Selection ─── */
+::selection {
+  background-color: rgba(20, 184, 166, 0.3);
+  color: #F8FAFC;
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-almost-black);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-slate);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-teal);
+}
+
+/* ─── Focus Styles ─── */
+:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 2px;
+}
+
+/* ─── CSS Custom Properties for Scene Color Transitions ─── */
+@property --scene-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #14B8A6;
+}
+@property --scene-accent-light {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #5EEAD4;
+}
+@property --scene-accent-dark {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0F766E;
+}
+@property --scene-gradient-from {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #14B8A6;
+}
+@property --scene-gradient-via {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #3B82F6;
+}
+
+/* ─── Animations ─── */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+/* ─── Utility Classes ─── */
+.glass {
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(51, 65, 85, 0.3);
+}
+
+.glass-light {
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(51, 65, 85, 0.2);
+}
+
+.section-padding {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .section-padding {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .section-padding {
+    padding-left: 6rem;
+    padding-right: 6rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  .section-padding {
+    padding-left: 10rem;
+    padding-right: 10rem;
+  }
+}
+
+/* ─── Liquid Glass Effect ─── */
+.liquid-glass {
+  background: rgba(255, 255, 255, 0.02);
+  background-blend-mode: luminosity;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: none;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: linear-gradient(180deg,
+    rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 20%,
+    rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%,
+    rgba(255,255,255,0.15) 80%, rgba(255,255,255,0.45) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Cinematic scene backgrounds */
+@keyframes scene-drift {
+  0%, 100% { transform: scale(1.05) translate(0, 0); }
+  25% { transform: scale(1.08) translate(-1%, -0.5%); }
+  50% { transform: scale(1.06) translate(0.5%, 0.5%); }
+  75% { transform: scale(1.09) translate(-0.5%, -0.5%); }
+}
+
+@keyframes scene-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.85; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass,
+  [class*="animate-"],
+  [style*="animation"] {
+    animation: none !important;
+    transition: none !important;
+  }
+  
+  /* Override inline scene animations */
+  [style*="scene-drift"] {
+    animation: none !important;
+    transform: scale(1) !important;
+  }
+  
+  [style*="scene-pulse"] {
+    animation: none !important;
+    opacity: 0.5 !important;
+  }
+}
+
+/* ─── Noise Texture ─── */
+.noise-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
