@@ -1,20 +1,19 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HiDocumentDownload, HiMenu, HiX } from 'react-icons/hi';
 
 import { personalInfo, navLinks, stats } from '../constants/data';
 import { useActiveSection } from '../hooks/useActiveSection';
+import { useMousePosition } from '../hooks/useMousePosition';
 import ThemeToggle from './ThemeToggle';
+import HeroBackground from './HeroBackground';
 
-/* ─── Scene Data ───
-   Videos are served from /public/ (1.mp4 through 4.mp4)
-─── */
+/* ─── Scene Data ─── */
 const scenes = [
   {
     id: 0,
     label: 'Neural Networks',
     shortLabel: 'Neural',
-    videoUrl: '/1.mp4',
     gradient: 'from-teal-500/30 via-electric-blue-500/20 to-almost-black',
     accent: '#14B8A6',
     accentLight: '#5EEAD4',
@@ -27,7 +26,6 @@ const scenes = [
     id: 1,
     label: 'Deep Learning',
     shortLabel: 'Deep',
-    videoUrl: '/2.mp4',
     gradient: 'from-violet-600/30 via-blue-600/20 to-almost-black',
     accent: '#8B5CF6',
     accentLight: '#A78BFA',
@@ -40,7 +38,6 @@ const scenes = [
     id: 2,
     label: 'Computer Vision',
     shortLabel: 'Vision',
-    videoUrl: '/3.mp4',
     gradient: 'from-emerald-500/30 via-teal-500/20 to-almost-black',
     accent: '#10B981',
     accentLight: '#6EE7B7',
@@ -53,7 +50,6 @@ const scenes = [
     id: 3,
     label: 'Generative AI',
     shortLabel: 'Gen AI',
-    videoUrl: '/4.mp4',
     gradient: 'from-cyan-500/30 via-sky-500/20 to-almost-black',
     accent: '#06B6D4',
     accentLight: '#67E8F9',
@@ -64,62 +60,109 @@ const scenes = [
   },
 ];
 
-/* ─── Scene Background Component ─── */
-function SceneBackground({ scene, isActive }) {
+/* ─── Typing Effect Component ─── */
+function TypingText({ texts, activeIndex, className = '' }) {
+  const [displayedText, setDisplayedText] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+  const charIndexRef = useRef(0);
+
+  useEffect(() => {
+    const currentText = texts[activeIndex];
+    let timeout;
+
+    if (!isDeleting) {
+      if (charIndexRef.current < currentText.length) {
+        timeout = setTimeout(() => {
+          setDisplayedText(currentText.slice(0, charIndexRef.current + 1));
+          charIndexRef.current += 1;
+        }, 30 + Math.random() * 20);
+      } else {
+        // Pause at full text
+        timeout = setTimeout(() => {
+          setIsDeleting(true);
+        }, 2500);
+      }
+    } else {
+      if (charIndexRef.current > 0) {
+        timeout = setTimeout(() => {
+          charIndexRef.current -= 1;
+          setDisplayedText(currentText.slice(0, charIndexRef.current));
+        }, 15 + Math.random() * 10);
+      } else {
+        setIsDeleting(false);
+      }
+    }
+
+    return () => clearTimeout(timeout);
+  }, [displayedText, isDeleting, texts, activeIndex]);
+
+  // Reset when activeIndex changes
+  useEffect(() => {
+    charIndexRef.current = 0;
+    setDisplayedText('');
+    setIsDeleting(false);
+  }, [activeIndex]);
+
   return (
-    <div
-      className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-        isActive ? 'opacity-100' : 'opacity-0'
-      }`}
-    >
-      {/* Video layer */}
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        className="absolute inset-0 w-full h-full object-cover"
-        src={scene.videoUrl}
-      />
+    <span className={className}>
+      {displayedText}
+      <span className="inline-block w-[2px] h-[0.9em] bg-teal ml-0.5 animate-pulse align-middle" />
+    </span>
+  );
+}
 
-      {/* Gradient overlay (shows behind video while loading, subtle tint over video) */}
-      <div
-        className={`absolute inset-0 bg-gradient-to-br ${scene.gradient} opacity-60`}
-        style={{ animation: 'scene-drift 20s ease-in-out infinite' }}
-      />
+/* ─── Animated Counter ─── */
+function AnimatedStat({ value, label }) {
+  const [count, setCount] = useState(0);
+  const ref = useRef(null);
+  const hasAnimated = useRef(false);
+  const intervalRef = useRef(null);
 
-      {/* Subtle grid pattern */}
-      <div
-        className="absolute inset-0 opacity-[0.04]"
-        style={{
-          backgroundImage: `
-            linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px)
-          `,
-          backgroundSize: '80px 80px',
-        }}
-      />
+  const numericValue = parseInt(value);
+  const suffix = value.replace(/[\d+]/g, '');
 
-      {/* Float gradient orbs for depth */}
-      <div
-        className="absolute top-1/4 -left-24 w-96 h-96 rounded-full blur-3xl opacity-15"
-        style={{
-          background: `radial-gradient(circle, ${scene.accent} 0%, transparent 70%)`,
-          animation: 'scene-pulse 8s ease-in-out infinite',
-        }}
-      />
-      <div
-        className="absolute bottom-1/3 -right-32 w-[500px] h-[500px] rounded-full blur-3xl opacity-10"
-        style={{
-          background: `radial-gradient(circle, ${scene.accent} 0%, transparent 70%)`,
-          animation: 'scene-pulse 12s ease-in-out infinite 2s',
-        }}
-      />
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || hasAnimated.current) return;
 
-      {/* Radial vignette */}
-      <div className="absolute inset-0 bg-gradient-to-t from-almost-black/80 via-transparent to-almost-black/40 pointer-events-none" />
-    </div>
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAnimated.current) {
+          hasAnimated.current = true;
+          const duration = 2000;
+          const steps = 30;
+          const increment = numericValue / steps;
+          let current = 0;
+          intervalRef.current = setInterval(() => {
+            current += increment;
+            if (current >= numericValue) {
+              setCount(numericValue);
+              clearInterval(intervalRef.current);
+              intervalRef.current = null;
+            } else {
+              setCount(Math.floor(current));
+            }
+          }, duration / steps);
+          observer.unobserve(element);
+        }
+      },
+      { threshold: 0.3 }
+    );
+
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [numericValue]);
+
+  return (
+    <span ref={ref} className="flex items-center gap-1">
+      <span className="text-white/80 font-medium tabular-nums">
+        {count}{suffix}
+      </span>
+      <span className="text-white/60">{label}</span>
+    </span>
   );
 }
 
@@ -209,6 +252,8 @@ export default function HeroCinematic() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const { normalized: mousePosition } = useMousePosition();
 
   // Scene switching with cooldown
   const switchScene = useCallback(
@@ -331,14 +376,55 @@ export default function HeroCinematic() {
 
       {/* ─── Hero Section ─── */}
       <section id="hero" className="relative w-full h-screen overflow-hidden bg-almost-black">
-        {/* Background scene layers */}
+        {/* Animated canvas background — replaces the videos */}
+        <HeroBackground activeScene={activeScene} mousePosition={mousePosition} />
+
+        {/* Gradient overlays per scene */}
         <div className="absolute inset-0">
           {scenes.map((scene) => (
-            <SceneBackground
+            <div
               key={scene.id}
-              scene={scene}
-              isActive={activeScene === scene.id}
-            />
+              className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                activeScene === scene.id ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              {/* Gradient overlay */}
+              <div
+                className={`absolute inset-0 bg-gradient-to-br ${scene.gradient} opacity-60`}
+                style={{ animation: 'scene-drift 20s ease-in-out infinite' }}
+              />
+
+              {/* Subtle grid pattern */}
+              <div
+                className="absolute inset-0 opacity-[0.04]"
+                style={{
+                  backgroundImage: `
+                    linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px)
+                  `,
+                  backgroundSize: '80px 80px',
+                }}
+              />
+
+              {/* Float gradient orbs for depth */}
+              <div
+                className="absolute top-1/4 -left-24 w-96 h-96 rounded-full blur-3xl opacity-15"
+                style={{
+                  background: `radial-gradient(circle, ${scene.accent} 0%, transparent 70%)`,
+                  animation: 'scene-pulse 8s ease-in-out infinite',
+                }}
+              />
+              <div
+                className="absolute bottom-1/3 -right-32 w-[500px] h-[500px] rounded-full blur-3xl opacity-10"
+                style={{
+                  background: `radial-gradient(circle, ${scene.accent} 0%, transparent 70%)`,
+                  animation: 'scene-pulse 12s ease-in-out infinite 2s',
+                }}
+              />
+
+              {/* Radial vignette */}
+              <div className="absolute inset-0 bg-gradient-to-t from-almost-black/80 via-transparent to-almost-black/40 pointer-events-none" />
+            </div>
           ))}
         </div>
 
@@ -399,15 +485,27 @@ export default function HeroCinematic() {
                 </span>
               </motion.h1>
 
-              {/* Subtext */}
+              {/* Subtext with typing effect */}
               <motion.p
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.5 }}
                 className="text-base md:text-lg text-white/60 max-w-xl mx-auto mt-6 leading-relaxed"
               >
-                {personalInfo.name} — {personalInfo.title} &amp; {personalInfo.subtitle}.{' '}
-                {personalInfo.tagline}.
+                {personalInfo.name} — <span className="font-medium text-white/80">{personalInfo.title}</span>
+                <span className="mx-1.5">&amp;</span>
+                <span className="font-medium text-white/80">{personalInfo.subtitle}.</span>
+                <br className="sm:hidden" />
+                {' '}
+                <TypingText
+                  texts={[
+                    'Building Intelligent Systems',
+                    'Exploring Generative AI',
+                    'Pushing Code to Production',
+                    'Engineering the Future',
+                  ]}
+                  activeIndex={activeScene}
+                />
               </motion.p>
 
               {/* CTA Buttons */}
@@ -475,7 +573,7 @@ export default function HeroCinematic() {
             </div>
           </div>
 
-          {/* Bottom Stats */}
+          {/* Bottom Stats with animated counters */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -483,10 +581,10 @@ export default function HeroCinematic() {
             className="px-4 sm:px-8 lg:px-16 pb-6 sm:pb-8"
           >
             <div className="max-w-5xl mx-auto">
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-2 text-xs sm:text-sm text-white/60">
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-2 text-xs sm:text-sm">
                 {stats.map((stat, i) => (
                   <span key={stat.label} className="flex items-center gap-1">
-                    <span className="text-white/80 font-medium">{stat.value}</span> {stat.label}
+                    <AnimatedStat value={stat.value} label={stat.label} />
                     {i < stats.length - 1 && (
                       <span className="hidden sm:inline mx-2 text-white/20">|</span>
                     )}

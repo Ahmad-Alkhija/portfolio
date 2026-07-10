@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import SectionTitle from './SectionTitle';
 import { skillCategories } from '../constants/data';
@@ -7,6 +7,36 @@ import DataStream from './canvas/DataStream';
 
 function SkillBar({ name, level, icon: Icon, index }) {
   const [isHovered, setIsHovered] = useState(false);
+  const [barProgress, setBarProgress] = useState(0);
+  const barRef = useRef(null);
+
+  useEffect(() => {
+    const element = barRef.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          // Animate the bar filling up
+          let start = 0;
+          const duration = 1200;
+          const step = level / (duration / 16);
+          const timer = setInterval(() => {
+            start += step;
+            if (start >= level) {
+              setBarProgress(level);
+              clearInterval(timer);
+            } else {
+              setBarProgress(start);
+            }
+          }, 16);
+          observer.unobserve(element);
+        }
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [level]);
 
   return (
     <motion.div
@@ -17,28 +47,45 @@ function SkillBar({ name, level, icon: Icon, index }) {
       className="group"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      ref={barRef}
     >
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          {Icon && <Icon className="w-4 h-4 text-muted-gray group-hover:text-teal transition-colors duration-300" />}
+          {Icon && (
+            <div className={`relative transition-all duration-300 ${isHovered ? 'scale-110' : ''}`}>
+              <Icon className={`w-4 h-4 transition-all duration-300 ${
+                isHovered ? 'text-teal drop-shadow-[0_0_6px_rgba(20,184,166,0.6)]' : 'text-muted-gray'
+              }`} />
+            </div>
+          )}
           <span className="text-sm text-light-gray group-hover:text-fg transition-colors duration-300">{name}</span>
         </div>
-        <span className="text-xs font-mono text-muted-gray">{level}%</span>
+        <motion.span
+          className="text-xs font-mono text-muted-gray tabular-nums"
+          animate={{ opacity: isHovered ? 1 : 0.6 }}
+        >
+          {Math.round(barProgress)}%
+        </motion.span>
       </div>
-      <div className="h-[3px] bg-slate/20 rounded-full overflow-hidden">
+      <div className="h-[3px] bg-slate/20 rounded-full overflow-hidden relative">
+        {/* Shimmer effect on hover */}
+        {isHovered && (
+          <motion.div
+            initial={{ x: '-100%' }}
+            animate={{ x: '400%' }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
+            className="absolute inset-0 w-1/4 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+          />
+        )}
         <motion.div
-          key={isHovered ? `hover-${index}` : `idle-${index}`}
-          initial={{ width: 0 }}
-          whileInView={{ width: `${level}%` }}
-          viewport={{ once: true }}
-          transition={{
-            duration: 0.8,
-            delay: isHovered ? 0 : index * 0.05 + 0.2,
-            ease: [0.25, 0.1, 0.25, 1],
+          className="h-full bg-gradient-to-r from-teal to-electric-blue rounded-full transition-shadow duration-300"
+          animate={{
+            width: `${barProgress}%`,
+            boxShadow: isHovered
+              ? '0 0 8px rgba(20,184,166,0.5), 0 0 16px rgba(20,184,166,0.2)'
+              : '0 0 0px rgba(20,184,166,0)',
           }}
-          className={`h-full bg-gradient-to-r from-teal to-electric-blue rounded-full transition-shadow duration-300 ${
-            isHovered ? 'shadow-[0_0_8px_rgba(20,184,166,0.5)]' : ''
-          }`}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
         />
       </div>
     </motion.div>

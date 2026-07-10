@@ -61,16 +61,17 @@ export default function Achievements() {
             <motion.div
               key={achievement.id}
               variants={cardVariants}
-              className="glass rounded-2xl p-6 transition-all duration-300 hover:bg-overlay/[0.03] hover:-translate-y-0.5"
+              whileHover={{ scale: 1.02 }}
+              className="group glass rounded-2xl p-6 transition-all duration-500 hover:bg-overlay/[0.03] hover:-translate-y-1 hover:shadow-[0_0_30px_rgba(20,184,166,0.06)]"
             >
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal/20 to-electric-blue/20 flex items-center justify-center shrink-0">
-                  <achievement.icon className="w-5 h-5 text-teal" />
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal/20 to-electric-blue/20 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(20,184,166,0.2)] transition-all duration-300">
+                  <achievement.icon className="w-5 h-5 text-teal group-hover:text-electric-blue transition-colors duration-300" />
                 </div>
                 <div>
-                  <h3 className="text-base font-display font-semibold text-fg mb-1">{achievement.title}</h3>
-                  <p className="text-xs text-muted-gray font-mono mb-2">{achievement.organization}</p>
-                  <p className="text-sm text-muted-gray leading-relaxed">{achievement.description}</p>
+                  <h3 className="text-base font-display font-semibold text-fg mb-1 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-teal group-hover:to-electric-blue transition-all duration-300">{achievement.title}</h3>
+                  <p className="text-xs text-muted-gray font-mono mb-2 group-hover:text-teal/70 transition-colors duration-300">{achievement.organization}</p>
+                  <p className="text-sm text-muted-gray leading-relaxed group-hover:text-light-gray transition-colors duration-300">{achievement.description}</p>
                 </div>
               </div>
             </motion.div>

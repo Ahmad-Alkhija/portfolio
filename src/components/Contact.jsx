@@ -212,8 +212,10 @@ export default function Contact() {
                     <label htmlFor="name" className="block text-sm text-light-gray mb-1.5">Name</label>
                     <input
                       id="name"
+                      name="name"
                       type="text"
                       required
+                      autoComplete="name"
                       value={formState.name}
                       onBlur={() => handleBlur('name')}
                       onChange={(e) => handleChange('name', e.target.value)}
@@ -235,8 +237,10 @@ export default function Contact() {
                     <label htmlFor="email" className="block text-sm text-light-gray mb-1.5">Email</label>
                     <input
                       id="email"
+                      name="email"
                       type="email"
                       required
+                      autoComplete="email"
                       value={formState.email}
                       onBlur={() => handleBlur('email')}
                       onChange={(e) => handleChange('email', e.target.value)}
@@ -259,11 +263,14 @@ export default function Contact() {
                   <label htmlFor="message" className="block text-sm text-light-gray mb-1.5">Message</label>
                   <textarea
                     id="message"
+                    name="message"
                     required
                     rows={5}
+                    autoComplete="off"
                     value={formState.message}
                     onBlur={() => handleBlur('message')}
-                    onChange={(e) => handleChange('message', e.target.value)}                      className={`w-full px-4 py-3 bg-overlay/5 border rounded-xl text-fg text-sm placeholder:text-muted-gray focus:outline-none focus:bg-overlay/10 transition-all duration-200 resize-none ${
+                    onChange={(e) => handleChange('message', e.target.value)}
+                    className={`w-full px-4 py-3 bg-overlay/5 border rounded-xl text-fg text-sm placeholder:text-muted-gray focus:outline-none focus:bg-overlay/10 transition-all duration-200 resize-none ${
                         errors.message && touched.message
                           ? 'border-red-500/50 focus:border-red-500/50'
                           : 'border-border/10 focus:border-teal/50'
