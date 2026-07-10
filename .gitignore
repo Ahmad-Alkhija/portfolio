@@ -17,6 +17,15 @@ dist-ssr
 .env.local
 .env.*.local
 
+# Media files
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.flv
+*.wmv
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
